@@ -1,8 +1,9 @@
 # Mondays: squash-merges the open release-please PR so a release lands without a
 # human clicking merge. The merge runs under the pantheon-ai-bot App token so the
-# push to main fires release-please.yml, which then tags the version.
-# Ported from pantheon-org/tekhne. Needs the org secret GH_APP_PRIVATE_KEY.
-name: Release Auto-merge
+# push to main fires release-please.yml, which then tags the version. It refuses to
+# merge while the latest ci run on main is not green.
+# Ported from pantheon-org/tekhne. Needs the secret GH_APP_PRIVATE_KEY.
+name: 'Release: Auto-merge'
 'on':
   schedule:
   - cron: 37 8 * * 1
@@ -16,11 +17,17 @@ jobs:
   automerge:
     name: Merge open release PR
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+      pull-requests: read
+      actions: read
+    timeout-minutes: 30
     steps:
     - name: Mint pantheon-ai-bot token
       id: app-token
-      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
         client-id: Iv23ligzn16vkDCWfHgc
         private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -36,3 +43,5 @@ jobs:
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token }}
         GH_REPO: ${{ github.repository }}
+        CHECKS_TOKEN: ${{ github.token }}
+        RELEASE_TYPE_FILES: '{"rust":["Cargo.toml","Cargo.lock"]}'

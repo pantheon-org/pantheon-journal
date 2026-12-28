@@ -1,4 +1,4 @@
-# zizmor rule configuration for the zizmor workflow (.github/workflows/zizmor.yml).
+# zizmor rule configuration for the zizmor job.
 #
 # Every entry is a finding that existed when the gate was added and is
 # deliberately not fixed. The default answer to a zizmor finding is to fix the

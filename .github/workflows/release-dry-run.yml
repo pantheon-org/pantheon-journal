@@ -1,0 +1,81 @@
+# Rule: the release pull request builds every cargo-dist target before it can be merged, so a build that
+# breaks is found before the tag is pushed and a version is burned. It builds with
+# `dist build --artifacts=local` and nothing else: no upload, no attestation, no tag, no release.
+#
+# Runs on the release-please pull request only (head branch `release-please--*`); any other pull request
+# starts the workflow and skips its jobs, which report neutral and wait for no runner. The matrix is the one
+# that `dist plan` computes for the generated release.yml, so every target of dist-workspace.toml is built
+# on the runner it releases on, and a new target needs no change here. It needs the `dist` profile that
+# `dist init` adds to Cargo.toml. Leave it out with options.releaseDryRun = false in the scaffold config.
+# Not meant to be a required status check.
+name: 'Release: Dry run'
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    branches:
+    - main
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    name: Plan the targets
+    runs-on: ubuntu-latest
+    if: startsWith(github.head_ref, 'release-please--')
+    timeout-minutes: 10
+    env:
+      DIST_VERSION: 0.32.0
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      with:
+        version: 2026.10.25
+        install: false
+        cache: false
+    - name: List the artifacts to build
+      id: plan
+      run: |-
+        matrix="$(mise x "aqua:axodotdev/cargo-dist@${DIST_VERSION}" -- dist plan --output-format=json | jq -c '.ci.github.artifacts_matrix // empty')"
+        echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+  release-dry-run:
+    name: Build ${{ join(matrix.targets, ', ') }}
+    runs-on: ${{ matrix.runner }}
+    needs:
+    - plan
+    if: needs.plan.outputs.matrix != ''
+    timeout-minutes: 30
+    env:
+      DIST_VERSION: 0.32.0
+      DIST_ARGS: ${{ matrix.dist_args }}
+      PACKAGES_INSTALL: ${{ matrix.packages_install }}
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      with:
+        version: 2026.10.25
+        install: false
+        cache: false
+    - name: Install Rust toolchain
+      run: |
+        rustup toolchain install 1.96.1 --profile minimal
+        rustup default 1.96.1
+    - name: Install what a cross build needs
+      run: if [ -n "$PACKAGES_INSTALL" ]; then bash -ec "$PACKAGES_INSTALL"; fi
+    - name: Build the artifacts without publishing anything
+      run: |-
+        read -r -a args <<< "$DIST_ARGS"
+        mise x "aqua:axodotdev/cargo-dist@${DIST_VERSION}" -- dist build "${args[@]}"

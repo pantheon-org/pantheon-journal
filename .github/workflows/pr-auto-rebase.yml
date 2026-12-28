@@ -5,9 +5,11 @@
 # default GITHUB_TOKEN) re-triggers the required checks on the new head.
 # Ported from pantheon-org/tekhne.
 #
-# Needs the org secret GH_APP_PRIVATE_KEY to be available to this repository and
-# the App installed on it with contents and pull-requests write.
-name: Auto-rebase PR branches
+# Needs the secret GH_APP_PRIVATE_KEY to be available to this repository and
+# the App installed on it with contents, pull-requests and workflows write: GitHub
+# refuses to update a pull request branch that changes a workflow file without the
+# workflows permission.
+name: 'PR: Auto-rebase branches'
 'on':
   push:
     branches:
@@ -26,12 +28,13 @@ jobs:
     steps:
     - name: Mint pantheon-ai-bot token
       id: app-token
-      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
         client-id: Iv23ligzn16vkDCWfHgc
         private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
         permission-contents: write
         permission-pull-requests: write
+        permission-workflows: write
     - name: Checkout scripts
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
