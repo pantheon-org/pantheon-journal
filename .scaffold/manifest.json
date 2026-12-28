@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "packageVersion": "0.13.1",
+  "packageVersion": "0.13.2",
   "files": {
     ".agnix.toml": {
       "class": "owned",
@@ -200,7 +200,7 @@
     },
     ".github/scripts/cargo-deny-report.sh": {
       "class": "owned",
-      "hash": "76022804fccb076b8b38ed98300617a9dd4fe192264af58cad9ca9e13a70706f",
+      "hash": "606abb1384d3b3e122a58d92dc0a46b1730c5e9a47990a53ecd76882fa6fe274",
       "builtins": [
         "cargo-deny"
       ]
@@ -316,7 +316,7 @@
     },
     ".github/scripts/release-automerge.sh": {
       "class": "owned",
-      "hash": "b925ed561f6457269a978982101ad4ceb06eeb16aff2c38f2f10cb04f64b2aaa",
+      "hash": "506df2c28eff4d2b8e9f523879cbeec3187ef259274b727c16727718cbb64fa7",
       "builtins": [
         "release-automerge"
       ]
@@ -337,7 +337,7 @@
     },
     ".github/scripts/set-issue-fields.sh": {
       "class": "owned",
-      "hash": "68f18dc858d669b584765c6923e278915627c19db75dc7b697712a04ed156b8f",
+      "hash": "a3f871dbd1a461e6b0ec00df3b1790c32661e821b2b032620b14c785f5c494b2",
       "builtins": [
         "cargo-deny"
       ]
@@ -423,14 +423,14 @@
     },
     ".github/workflows/release-automerge.yml": {
       "class": "owned",
-      "hash": "5bd6a6ec57c2f09eee0fdbe9c977d3264a89a2dc25dee7b61645ea782027b80b",
+      "hash": "865c7d9dbd3a9cdb9ad695dd1d1454aac52255cb3104eee605a727ea850435c0",
       "builtins": [
         "release-automerge"
       ]
     },
     ".github/workflows/release-command.yml": {
       "class": "owned",
-      "hash": "ba29c2c8d9d0f264e24a446d095fca631729284f013bc302c4c361101c915ffa",
+      "hash": "5da5955bfa5b9737af31d735de3a7fd30f385041af3cae0a70f944dd05fef273",
       "builtins": [
         "release-automerge"
       ]
@@ -524,7 +524,7 @@
     },
     ".mise.toml": {
       "class": "owned",
-      "hash": "fe138b543b318554e34a1a073c1fd5cc8437c789cc9a8104d253c27941ca6bf7",
+      "hash": "7b6f60bdf06b81b4add3900534a9f5ac8fc4786cd4f068ce884c54c51aa771e5",
       "builtins": [
         "mise"
       ]
