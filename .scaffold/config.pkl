@@ -6,8 +6,9 @@ import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0
 options {
   toolchain = "1.96.1"
   ecosystem = "rust"
-  reviewBot = "coderabbit"
-  updater = "dependabot"
+  reviewBot = "pr-agent"
+  updater = "renovate"
+  dependencyDashboard = true
   skills = true
   skillName = "journal-entry-creator"
   binary = true
