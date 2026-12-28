@@ -1,0 +1,138 @@
+// Keeps Cargo dependencies and the SHA-pinned GitHub Actions current, weekly on
+// Monday morning (UTC), once a release is 7 days old.
+// Minor and patch bumps are grouped into one pull request per ecosystem; major
+// bumps are raised individually so breaking changes are reviewed alone. Renovate
+// is off for the files the scaffold renders, whose pins move with the scaffold.
+// Needs the Renovate GitHub App on the repository. Full mode overrides the
+// silent mode the hosted app can run in, and the dependencyDashboard setting
+// keeps its Dependency Dashboard issue pinned (Renovate 45 or later).
+//
+// Rendered by pantheon-scaffold (options.updater). Do not edit it: change it with
+// a preset (Presets.amendFile) in the scaffold config.
+//
+// Cargo caveat: pahdk-core and pahdk-install are git dependencies pinned by tag in
+// Cargo.toml, so they are left out below. Bump the tag by hand when they release.
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "mode": "full",
+  "dependencyDashboard": {
+    "pinned": true,
+    "labels": [
+      "dependencies"
+    ]
+  },
+  "semanticCommits": "enabled",
+  "schedule": [
+    "* 0-8 * * 1"
+  ],
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 5,
+  "labels": [
+    "dependencies"
+  ],
+  "packageRules": [
+    {
+      "description": "The files the scaffold renders: their pins move with the scaffold (upgrade), and an edit here is drift.",
+      "matchFileNames": [
+        ".github/workflows/repo-sync-labels.yml",
+        ".github/workflows/scan-secrets.yml",
+        ".github/workflows/pr-auto-rebase.yml",
+        ".github/workflows/pr-conflict-label.yml",
+        ".github/workflows/release-automerge.yml",
+        ".github/workflows/release-command.yml",
+        ".github/workflows/release-hold.yml",
+        ".github/workflows/ci-commit-types.yml",
+        ".github/workflows/pr-conventional-commits.yml",
+        ".github/workflows/release-please.yml",
+        ".github/workflows/scan-scorecard.yml",
+        ".github/workflows/scan-analysis.yml",
+        ".github/workflows/pr-agent.yml",
+        ".github/workflows/ci-testing.yml",
+        ".github/workflows/scan-cargo-deny.yml",
+        ".github/workflows/ci-no-cache-files.yml",
+        ".github/workflows/ci-audit-skill.yml",
+        ".github/workflows/release-dist-check.yml",
+        ".github/workflows/release-dry-run.yml",
+        ".github/workflows/pr-checks-summary.yml",
+        ".github/workflows/repo-upgrade-scaffold.yml",
+        ".mise.toml",
+        "rust-toolchain.toml",
+        ".scaffold/mise/mise.toml"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Test fixtures are not product dependencies: Renovate leaves them alone.",
+      "matchFileNames": [
+        "**/fixtures/**",
+        "**/__fixtures__/**",
+        "**/testdata/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The Rust toolchain moves by hand, in rust-toolchain.toml, mise and the workflows together (check-toolchain-version.sh).",
+      "matchDepNames": [
+        "rust"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "cargo"
+      ],
+      "addLabels": [
+        "rust"
+      ],
+      "semanticCommitType": "chore"
+    },
+    {
+      "groupName": "cargo-minor-patch",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ]
+    },
+    {
+      "description": "Git dependencies pinned by tag: bump the tag by hand when the dependency releases.",
+      "matchPackageNames": [
+        "pahdk-core",
+        "pahdk-install"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "addLabels": [
+        "github-actions"
+      ],
+      "semanticCommitType": "ci"
+    },
+    {
+      "groupName": "actions-minor-patch",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ]
+    },
+    {
+      "description": "release.yml is written by dist generate: change these commits in dist-workspace.toml.",
+      "matchPackageNames": [
+        "actions/upload-artifact",
+        "actions/download-artifact"
+      ],
+      "enabled": false
+    }
+  ]
+}

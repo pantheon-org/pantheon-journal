@@ -16,6 +16,7 @@ name: 'PR: Checks summary'
     - 'CI: Commit types'
     - 'PR: Title'
     - 'Scan: Analysis'
+    - 'PR: Agent'
     - 'CI: Testing'
     - 'Scan: cargo-deny'
     - 'CI: No cache files'
@@ -53,5 +54,5 @@ jobs:
         GH_REPO: ${{ github.repository }}
         PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
         HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        WORKFLOWS: 'Scan: Secrets,PR: Label conflicts,Release: Hold,CI: Commit types,PR: Title,Scan: Analysis,CI: Testing,Scan: cargo-deny,CI: No cache files,CI: Audit skill,Release: Dist check,Release: Dry run'
+        WORKFLOWS: 'Scan: Secrets,PR: Label conflicts,Release: Hold,CI: Commit types,PR: Title,Scan: Analysis,PR: Agent,CI: Testing,Scan: cargo-deny,CI: No cache files,CI: Audit skill,Release: Dist check,Release: Dry run'
         TOOLS: '{"agnix":{"hint":"the pull request introduces agnix errors","report":true},"Plumber Score":{"report":true},"ctxharness":{"hint":"the agent docs name something that no longer holds","report":true},"betterleaks":{"report":true},"Scaffold check":{"hint":"run `pantheon-scaffold render` and commit the result","report":true}}'
