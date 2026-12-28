@@ -10,3 +10,12 @@ useDefault = true
 # [allowlist]
 # description = "Test fixtures with fake credentials"
 # paths = ['''^tests/fixtures/''']
+
+# The secret scan reads all history. This eval instruction names an example entry slug, which the generic-api-key
+# rule takes for a key.
+[[allowlists]]
+description = "Example journal slug in a skill eval instruction"
+condition = "AND"
+paths = ['''journal-entry-creator/evals/instructions\.json$''']
+regexTarget = "line"
+regexes = ['''lowercase ticket key once: YYYY-MM-DD-proj-1234-slug''']
