@@ -4,12 +4,18 @@
 [global]
 disable = ["MD060", "MD032", "MD013", "MD022", "MD024", "MD031", "MD037", "MD040", "MD047"]
 include = ["**/*.md"]
-exclude = ["target/**"]
+exclude = [
+  # The Rust build folder is generated.
+  "target/**",
+  # release-please writes the changelog, so its formatting is not the repository's to change.
+  "CHANGELOG.md",
+]
 
 [MD010]
 code-blocks = false
 
 # The pull request template starts with an HTML comment and a level 2 heading, so MD041 can never pass for it.
-# Every other file is still checked by MD041.
+# The glob covers the two assets the pull-request-template builtin renders, and starts with **/ because a literal
+# path inside a dot-directory does not match in rumdl 0.3.x. Every other file is still checked by MD041.
 [per-file-ignores]
-".github/pull_request_template.md" = ["MD041"]
+"**/pull_request_template*.md" = ["MD041"]

@@ -1,0 +1,25 @@
+# ctxharness configuration, read by the agent-docs workflow (.github/scripts/ctxharness-report.sh) with `ctxharness run`.
+# Seeded once by pantheon-scaffold: the assertions belong to the repository, and the scaffold never overwrites this file.
+# Syntax: https://ctxharness.bruniaux.com (ctxharness 0.6.0)
+#
+# The workflow already checks every path the agent docs name, with `ctxharness scan`; list a name that is not a path in .github/ctxharness-ignore.
+# Add an assertion here for a claim scan cannot check, such as a version or a command. A file under include that does not exist is skipped.
+version: 1
+
+files:
+  include:
+    - "AGENTS.md"
+    - "CLAUDE.md"
+  exclude:
+    - "node_modules/**"
+
+assertions:
+  - id: agent-docs-context-budget
+    label: Each agent doc, with its imports, fits in 8000 tokens
+    extractor: constant
+    extractorArgs:
+      value: "8000 tokens"
+    scanner: contextBudget
+    scannerArgs:
+      maxTokens: 8000
+      followImports: true

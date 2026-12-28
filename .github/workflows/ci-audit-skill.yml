@@ -1,0 +1,83 @@
+# The bundled skill (skills/journal-entry-creator/) is validated and graded with a released
+# pantheon-skill-auditor, installed through that repository's own action, the way
+# any consuming repository would.
+name: 'CI: Audit skill'
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    branches:
+    - main
+    paths:
+    - skills/journal-entry-creator/**
+    - .github/workflows/ci-audit-skill.yml
+  push:
+    branches:
+    - main
+    paths:
+    - skills/journal-entry-creator/**
+    - .github/workflows/ci-audit-skill.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Audit skill
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+    - name: Install pantheon-skill-auditor
+      uses: pantheon-org/pantheon-skill-auditor@a71472ec078f54ff13b5b74b7e3786779ef28df9 # v0.3.1
+      with:
+        version: 0.3.1
+        sha256: 538863c9929331cd3ff0af6a0f8780fb409592d55757335d91e4627808656799
+    - name: Validate structure
+      run: |
+        rc=0
+        pantheon-skill-auditor validate structure --allow-dirs=evals skills/journal-entry-creator || rc=$?
+        case "$rc" in
+          0) ;;
+          2) echo "::warning::validate structure reported warnings only" ;;
+          *) exit "$rc" ;;
+        esac
+    - name: Grade the skill
+      id: head
+      run: |
+        grade=$(pantheon-skill-auditor evaluate ./skills/journal-entry-creator --json | jq -r '.grade // "?"') || grade="?"
+        echo "grade: $grade"
+        echo "grade=$grade" >> "$GITHUB_OUTPUT"
+    - name: Grade the skill on the base commit
+      id: base
+      run: |
+        grade=""
+        if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null \
+          && git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA" >/dev/null 2>&1 \
+          && [ -d "$RUNNER_TEMP/base/skills/journal-entry-creator" ]; then
+          grade=$(pantheon-skill-auditor evaluate "$RUNNER_TEMP/base/skills/journal-entry-creator" --json | jq -r '.grade // ""') || grade=""
+        fi
+        echo "base grade: ${grade:-none}"
+        echo "grade=$grade" >> "$GITHUB_OUTPUT"
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    - name: Gate on the grade
+      run: |
+        rank() { case "$1" in A+) echo 8 ;; A) echo 7 ;; B+) echo 6 ;; B) echo 5 ;; C+) echo 4 ;; C) echo 3 ;; D) echo 2 ;; F) echo 1 ;; *) echo 0 ;; esac; }
+        head=$(rank "$HEAD_GRADE") base=$(rank "${BASE_GRADE:-}")
+        if [ "$head" -ge 5 ]; then
+          [ "$head" -ge 7 ] || echo "::warning::skill grade $HEAD_GRADE is below A"
+          [ "$head" -ge "$base" ] || echo "::warning::skill grade fell from $BASE_GRADE to $HEAD_GRADE"
+          exit 0
+        fi
+        if [ "$base" -eq 0 ] || [ "$head" -lt "$base" ]; then
+          echo "::error::skill grade $HEAD_GRADE is below B (base commit: ${BASE_GRADE:-no grade})"
+          exit 1
+        fi
+        echo "::warning::skill grade $HEAD_GRADE is below B, as on the base commit ($BASE_GRADE); this change did not lower it"
+      env:
+        HEAD_GRADE: ${{ steps.head.outputs.grade }}
+        BASE_GRADE: ${{ steps.base.outputs.grade }}

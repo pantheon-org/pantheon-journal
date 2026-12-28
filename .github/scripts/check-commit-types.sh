@@ -14,7 +14,7 @@
 set -euo pipefail
 
 types_file="${1:-.github/commit-types.txt}"
-workflow_file="${2:-.github/workflows/conventional-commits.yml}"
+workflow_file="${2:-.github/workflows/pr-conventional-commits.yml}"
 
 die() {
   echo "check-commit-types: $1" >&2
@@ -30,7 +30,7 @@ pattern="$(sed -n "s/^ *pattern='\(.*\)'$/\1/p" "$workflow_file" | head -n 1)"
 copied="$(printf '%s\n' "$pattern" | sed -n 's/^\^(\([a-z|]*\)).*/\1/p' | tr '|' '\n' | sort)"
 [[ -n "$copied" ]] || die "no leading type group in the regex from $workflow_file. The regex shape changed; update this script with it."
 
-canonical="$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$types_file" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | sort)"
+canonical="$({ grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$types_file" || true; } | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | sort)"
 [[ -n "$canonical" ]] || die "no types in $types_file"
 
 status=0
