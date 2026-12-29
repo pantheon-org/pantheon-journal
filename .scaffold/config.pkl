@@ -18,7 +18,11 @@ options {
   releaseAutomerge = "always"
 }
 
-workflows { ...Builtins.standardWorkflows(options) }
+workflows {
+  ...Builtins.standardWorkflows(options)
+  // A weekly pull request that moves to the latest pantheon-scaffold release (Mondays 05:17 UTC, and by hand).
+  ["upgrade-scaffold"] = Builtins.upgradeWorkflow(options)
+}
 
 files {
   ...Builtins.standardFiles(options)
