@@ -80,3 +80,4 @@ jobs:
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         CHECKS_TOKEN: ${{ github.token }}
         RELEASE_TYPE_FILES: '{"rust":["Cargo.toml","Cargo.lock"]}'
+        EXTRA_CI_WORKFLOWS: ci-rust.yml

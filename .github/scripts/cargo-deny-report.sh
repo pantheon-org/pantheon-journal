@@ -5,7 +5,8 @@
 #
 # The scheduled and manual advisory run: checks the dependency tree against the RustSec advisories with cargo-deny.sh, and when that fails
 # opens one tracking issue, or comments on the one already open, with the run URL and the output. A new issue is a Bug with the sections
-# `backlog check` requires, and set-issue-fields.sh sets its Priority, Effort and Readiness. Exits with the status of the check.
+# `backlog check` requires, and set-issue-fields.sh sets its Priority, Effort and Readiness and moves it to
+# the first planned Status, so the backlog page ranks it. Exits with the status of the check.
 #
 # Usage: cargo-deny-report.sh
 # Env:   GH_TOKEN           a token with issues: write
@@ -71,7 +72,7 @@ else
   fi
   if [ -n "$url" ]; then
     echo "Filed issue ${url}."
-    GH_REPO="$REPO" bash "$(dirname "$0")/set-issue-fields.sh" "${url##*/}" Priority=Urgent Effort=Medium Readiness=Ready
+    GH_REPO="$REPO" bash "$(dirname "$0")/set-issue-fields.sh" "${url##*/}" Priority=Urgent Effort=Medium Readiness=Ready Status=planned
   else
     echo "::warning::Could not open the tracking issue."
   fi

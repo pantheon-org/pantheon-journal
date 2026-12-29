@@ -1,7 +1,7 @@
 # Mondays: squash-merges the open release-please PR so a release lands without a
 # human clicking merge. The merge runs under the pantheon-ai-bot App token so the
 # push to main fires release-please.yml, which then tags the version. It refuses to
-# merge while the latest ci run on main is not green.
+# merge while a CI workflow's latest run on main is not green.
 # Ported from pantheon-org/tekhne. Needs the secret GH_APP_PRIVATE_KEY.
 name: 'Release: Auto-merge'
 'on':
@@ -45,3 +45,4 @@ jobs:
         GH_REPO: ${{ github.repository }}
         CHECKS_TOKEN: ${{ github.token }}
         RELEASE_TYPE_FILES: '{"rust":["Cargo.toml","Cargo.lock"]}'
+        EXTRA_CI_WORKFLOWS: ci-rust.yml
