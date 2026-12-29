@@ -151,7 +151,7 @@
     },
     ".github/renovate.json5": {
       "class": "owned",
-      "hash": "fa380699dda4ad68c6c864cad327eda2c03e5b908243db3a347ad2f42465dff2",
+      "hash": "88c871ea8b787e32330ab757856e70f5db9a5696179a283a0cb64c914408afec",
       "builtins": [
         "renovate"
       ]
@@ -335,6 +335,13 @@
         "scaffold-check"
       ]
     },
+    ".github/scripts/send-adoption-report.sh": {
+      "class": "owned",
+      "hash": "3b6cf5b9c1ecd827f296f5a9420190a5575ff3ac2a999865f38c2f4264ed70e5",
+      "builtins": [
+        "telemetry"
+      ]
+    },
     ".github/scripts/set-issue-fields.sh": {
       "class": "owned",
       "hash": "a3f871dbd1a461e6b0ec00df3b1790c32661e821b2b032620b14c785f5c494b2",
@@ -474,6 +481,13 @@
       "hash": "b43fb1584ed1fe5a03fdf399147d665de2f88ae62e4558edfc36b388ba7b82b4",
       "builtins": [
         "sync-labels"
+      ]
+    },
+    ".github/workflows/repo-telemetry.yml": {
+      "class": "owned",
+      "hash": "6dd57ca1425342c0f0420a5a379ecd5729dbbab6e6a0c3b2bc38c1ea552a6b62",
+      "builtins": [
+        "telemetry"
       ]
     },
     ".github/workflows/repo-upgrade-scaffold.yml": {

@@ -16,6 +16,8 @@ options {
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }
   // The Monday merge of the release PR stays on, as it was before the adoption (the package default is manual).
   releaseAutomerge = "always"
+  // Report this repository's scaffold version and options to pantheon-scaffold's adoption page, weekly.
+  telemetry = true
 }
 
 workflows {
