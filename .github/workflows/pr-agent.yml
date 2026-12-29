@@ -1,8 +1,9 @@
 # Advisory LLM review of pull requests (/describe and /review). It sends the pull request diff and
 # metadata to the LLM providers named below, and posts a description and a review. Advisory only
-# (continue-on-error): a provider outage or rate limit never turns this into a failing check, and a
-# person makes every decision. The review step runs only when a provider key is set as a repository
-# secret; with none it posts a notice and stops. Remove the secrets to turn it off.
+# (continue-on-error): a provider outage or rate limit never turns this into a failing check, a run
+# that made no review ends with a warning, and a person makes every decision. The review step runs
+# only when a provider key is set as a repository secret; with none it posts a notice and stops.
+# Remove the secrets to turn it off.
 #
 # Runs on every change: every pull request gets the advisory review, and the bot sees
 # the documentation and config changes too.
@@ -23,7 +24,7 @@ permissions:
   issues: write
   pull-requests: write
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.event.sender.type != 'Bot' && github.event.pull_request.head.repo.fork != true && github.event.pull_request.draft != true && (github.event_name != 'issue_comment' || (github.event.issue.pull_request && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))) && (github.event_name == 'pull_request' || startsWith(github.event.comment.body, '/review')) && 'review' || github.run_id }}
   cancel-in-progress: true
 jobs:
   pr-agent:
@@ -52,6 +53,7 @@ jobs:
         MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
         CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
     - name: PR Agent action step
+      id: review
       uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
       if: steps.key.outputs.present == 'true'
       continue-on-error: true
@@ -86,3 +88,5 @@ jobs:
         PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
         PR_AGENT_PRIMARY: ${{ vars.PR_AGENT_MODEL || 'openai/deepseek-v4.1-flash' }}
         PR_AGENT_PROVIDERS: openai/deepseek-v4.1-flash=opencode.ai openai/glm-5.4=opencode.ai gemini/gemini-3.5-flash=gemini mistral/mistral-small-2603=mistral cerebras/gpt-oss-120b=cerebras
+        PR_AGENT_OUTCOME: ${{ steps.review.outcome }}
+        PR_AGENT_REVIEW_REQUESTED: ${{ github.event_name == 'pull_request' || startsWith(github.event.comment.body, '/review') }}

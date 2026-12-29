@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "packageVersion": "0.13.2",
+  "packageVersion": "0.13.3",
   "files": {
     ".agnix.toml": {
       "class": "owned",
@@ -151,7 +151,7 @@
     },
     ".github/renovate.json5": {
       "class": "owned",
-      "hash": "e0c6ef7c8736b9c5469b352332a4ee84dbe02fe62e3a0ea6d04446553430dd17",
+      "hash": "fa380699dda4ad68c6c864cad327eda2c03e5b908243db3a347ad2f42465dff2",
       "builtins": [
         "renovate"
       ]
@@ -309,7 +309,7 @@
     },
     ".github/scripts/pr-agent-served-by.sh": {
       "class": "owned",
-      "hash": "8d1d68f34254637735e66c66f275d2c86661f1ddf4597dab7b9d7cbee1117fa6",
+      "hash": "ead42b480b79e50636f9c319d7dc460f4fb0b3a6db0199048519edf9af5203f7",
       "builtins": [
         "pr-agent"
       ]
@@ -351,7 +351,7 @@
     },
     ".github/scripts/tag-release.sh": {
       "class": "owned",
-      "hash": "12aabf705f2c3c74b699d0b9b045a5210e42b4b54fa0c218e63c3fe30e44eda8",
+      "hash": "61f3b66a5f76332a8da4d0a16ebab4fc38f432e447648d1b05da5d2dc66fcb0f",
       "builtins": [
         "release-please"
       ]
@@ -388,7 +388,7 @@
     },
     ".github/workflows/pr-agent.yml": {
       "class": "owned",
-      "hash": "a38d734934cb7ea3348d823184092932028395423e13b5438e916cb3dec5b4f8",
+      "hash": "b109345478731d4f45961a1bbf2372931716d04d47065e1a9b1414519d99337c",
       "builtins": [
         "pr-agent"
       ]
@@ -476,6 +476,11 @@
         "sync-labels"
       ]
     },
+    ".github/workflows/repo-upgrade-scaffold.yml": {
+      "class": "owned",
+      "hash": "fcb24bc3a37076e9fbd4db794f9db88b72ae615784ecbca8c530bab0723772a4",
+      "removeOnDetach": true
+    },
     ".github/workflows/scan-analysis.yml": {
       "class": "owned",
       "hash": "699b88e8e267df0a8828391a6bf83f3a5ff668d988cca28d6a840365657034c8",
@@ -524,7 +529,7 @@
     },
     ".mise.toml": {
       "class": "owned",
-      "hash": "7b6f60bdf06b81b4add3900534a9f5ac8fc4786cd4f068ce884c54c51aa771e5",
+      "hash": "9f4e72f4969c2bdb54a500b9788225348a0b9cdf5b2da6b17d3a2506d20efcf6",
       "builtins": [
         "mise"
       ]

@@ -1,7 +1,7 @@
 // Written by `pantheon-scaffold init`. From here on `pantheon-scaffold upgrade` edits the amends line and the imports of the package, and everything else is yours.
-amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.2/pantheon-scaffold@0.13.2::sha256:98be186e42572d8aed775122430b38c7dc4b88f9ad54aaa2582972f690c0745c#/Config.pkl"
+amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.3/pantheon-scaffold@0.13.3::sha256:b3ed8a51e86800ba90799a2ef1969e8cfa33e4ee4f643577e547282020a9175a#/Config.pkl"
 
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.2/pantheon-scaffold@0.13.2::sha256:98be186e42572d8aed775122430b38c7dc4b88f9ad54aaa2582972f690c0745c#/Builtins.pkl"
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.3/pantheon-scaffold@0.13.3::sha256:b3ed8a51e86800ba90799a2ef1969e8cfa33e4ee4f643577e547282020a9175a#/Builtins.pkl"
 
 options {
   toolchain = "1.96.1"
@@ -18,7 +18,11 @@ options {
   releaseAutomerge = "always"
 }
 
-workflows { ...Builtins.standardWorkflows(options) }
+workflows {
+  ...Builtins.standardWorkflows(options)
+  // A weekly pull request that moves to the latest pantheon-scaffold release (Mondays 05:17 UTC, and by hand).
+  ["upgrade-scaffold"] = Builtins.upgradeWorkflow(options)
+}
 
 files {
   ...Builtins.standardFiles(options)

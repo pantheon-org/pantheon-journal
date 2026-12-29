@@ -133,6 +133,16 @@
         "actions/download-artifact"
       ],
       "enabled": false
+    },
+    {
+      "description": "release.yml is written by dist generate: its runners are set in dist-workspace.toml.",
+      "matchFileNames": [
+        ".github/workflows/release.yml"
+      ],
+      "matchDatasources": [
+        "github-runners"
+      ],
+      "enabled": false
     }
   ]
 }

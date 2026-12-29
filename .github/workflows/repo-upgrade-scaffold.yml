@@ -1,0 +1,104 @@
+# Weekly: proposes the latest pantheon-scaffold release as a pull request.
+# Fails when the package's freshness record is older than 30 days, so a package
+# whose pins are no longer checked is never proposed. Opens nothing when the
+# repository already runs the latest release.
+#
+# Needs the secret GH_APP_PRIVATE_KEY and the App installed on this repository
+# with contents, pull-requests and workflows write (workflows write is needed
+# because an upgrade can change files under .github/workflows).
+name: 'Repo: Upgrade scaffold'
+'on':
+  schedule:
+  - cron: 17 5 * * 1
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: upgrade-scaffold
+  cancel-in-progress: false
+jobs:
+  upgrade:
+    name: Propose the latest release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+    - name: Mint pantheon-ai-bot token
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: Iv23ligzn16vkDCWfHgc
+        private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
+        permission-workflows: write
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Install the pinned tools
+      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      with:
+        version: 2026.10.25
+        install: true
+    - name: Check the freshness record
+      run: |
+        mise x -- pantheon-scaffold freshness
+    - name: Find the latest release
+      id: latest
+      run: |
+        latest="$(mise x -- pantheon-scaffold latest)"
+        current="$(mise x -- pantheon-scaffold --version)"
+        echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+        echo "current=${current}" >> "$GITHUB_OUTPUT"
+        if [ "$latest" = "$current" ]; then
+          echo "Already on ${current}, nothing to propose."
+          echo "needed=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+        fi
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+    - name: Upgrade
+      if: steps.latest.outputs.needed == 'true'
+      run: |
+        set -o pipefail
+        mise x -- pantheon-scaffold upgrade "$LATEST" 2>&1 | tee "$RUNNER_TEMP/upgrade.log"
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        LATEST: ${{ steps.latest.outputs.latest }}
+    - name: Write the pull request body
+      if: steps.latest.outputs.needed == 'true'
+      run: |
+        repo=pantheon-org/pantheon-scaffold
+        released="$(gh api "repos/${repo}/releases?per_page=100" --jq '.[] | select(.draft or .prerelease | not) | .tag_name')"
+        crossed="$(printf '%s\n' "v${CURRENT}" "$released" | sort -Vu | sed "1,/^v${CURRENT}\$/d" | sed "/^v${LATEST}\$/q")"
+        {
+          printf 'Moves the pinned runner and package to %s, then renders. Review the diff before merging.\n\n' "$LATEST"
+          printf '## Upgrading notes\n\n'
+          for tag in $crossed; do
+            printf -- '- [%s](https://github.com/%s/blob/%s/docs/adopting.md#upgrading)\n' "${tag#v}" "$repo" "$tag"
+          done
+          printf '\n## Render report\n\n```text\n'
+          head -c 50000 "$RUNNER_TEMP/upgrade.log"
+          printf '```\n'
+        } > "$RUNNER_TEMP/body.md"
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        CURRENT: ${{ steps.latest.outputs.current }}
+        LATEST: ${{ steps.latest.outputs.latest }}
+    - name: Open the pull request
+      if: steps.latest.outputs.needed == 'true'
+      run: |
+        branch="chore/upgrade-pantheon-scaffold-${LATEST}"
+        git switch -c "$branch"
+        git add --all
+        git -c user.name="pantheon-ai-bot[bot]" -c user.email="pantheon-ai-bot[bot]@users.noreply.github.com" \
+          commit --message "chore: upgrade pantheon-scaffold to ${LATEST}"
+        git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$branch"
+        gh pr create --head "$branch" --title "chore: upgrade pantheon-scaffold to ${LATEST}" \
+          --body-file "$RUNNER_TEMP/body.md"
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        LATEST: ${{ steps.latest.outputs.latest }}
+        REPO: ${{ github.repository }}
