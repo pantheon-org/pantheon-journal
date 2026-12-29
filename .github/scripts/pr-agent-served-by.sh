@@ -9,7 +9,10 @@
 # model line (provider, and primary or fallback), prints the same line to the job summary, and raises a
 # `::warning::` when a fallback served. A block that already has a Provider line is skipped, so a rerun
 # does not repeat itself, and pr-agent rewrites its own block (and so the line) on its next run.
-# Run by .github/workflows/pr-agent.yml after the pr-agent step. Advisory: it always exits 0.
+# The review step is `continue-on-error`, so the job is green when every model failed. When that step failed, a
+# review was asked for and no new comment carries run details, this script says that no review was made, in a
+# `::warning::` and in the job summary. A description alone is not a review.
+# Run by .github/workflows/pr-agent.yml after the pr-agent step. Advisory: its step never fails the job.
 #
 # Limits: it reads the English labels of the block (`config.response_language` other than English is not
 # understood), and the provider comes from the configured provider list, not from the response.
@@ -18,6 +21,9 @@
 #      PR_NUMBER           the pull request
 #      PR_AGENT_PRIMARY    the model that was configured as primary (the variable PR_AGENT_MODEL, or the rendered one)
 #      PR_AGENT_PROVIDERS  space-separated <model>=<provider> pairs, to name the provider of a model
+#      PR_AGENT_OUTCOME    the `outcome` of the review step (its `conclusion` is always success); unset never warns
+#      PR_AGENT_REVIEW_REQUESTED  "true" when the event asks for a review. A comment with another tool's command
+#                          fails the review step too, because pr-agent does not know it, and no review is missing then
 
 set -euo pipefail
 
@@ -65,7 +71,22 @@ describe_served() {
 }
 
 found=0
+reviewed=0
 heading_done=0
+
+# review_missing: the review step failed, a review was asked for, and no new comment was found.
+review_missing() {
+  [ "${PR_AGENT_OUTCOME:-}" = failure ] && [ "${PR_AGENT_REVIEW_REQUESTED:-}" = true ] && [ "$reviewed" -eq 0 ]
+}
+
+# On exit and not at the end, so that a failed read of GitHub does not lose the warning.
+# shellcheck disable=SC2329 # the EXIT trap calls it
+warn_no_review() {
+  if ! review_missing; then return; fi
+  printf '\n### PR Agent: no review\n\nNo review was made: the review step failed and posted no comment. The job is green because the review is advisory.\n' >> "$summary"
+  echo "::warning::PR Agent: no review was made: the review step failed and posted no comment. The job is green because the review is advisory. The log of the review step says why; comment /review on the pull request to try again."
+}
+trap warn_no_review EXIT
 
 # report <what> <model line value> <provider line> <role>
 report() {
@@ -99,6 +120,7 @@ handle() {
   line="$(printf '%s\n' "$described" | sed -n 1p)"
   role="$(printf '%s\n' "$described" | sed -n 2p)"
   found=$((found + 1))
+  if [ "$what" = comment ]; then reviewed=1; fi
   new="$(annotate "$body" "- Provider: $line")"
   if ! gh api -X PATCH "$path" -f body="$new" > /dev/null; then
     echo "::warning::PR Agent: could not add the provider line to the $what; its model is still named in the run details."
@@ -120,7 +142,7 @@ while IFS= read -r id; do
   handle "comment" "repos/$GH_REPO/issues/comments/$id" "$body"
 done <<< "$ids"
 
-if [ "$found" -eq 0 ]; then
+if [ "$found" -eq 0 ] && ! review_missing; then
   echo "::notice::PR Agent: no new comment with run details was found, so no model or provider is reported (the run may have failed, or every comment is already reported)."
 fi
 exit 0
