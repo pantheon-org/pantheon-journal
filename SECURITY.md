@@ -42,7 +42,7 @@ In scope:
 Out of scope:
 
 - Vulnerabilities in third-party dependencies (report those upstream; we track
-  them through Dependabot).
+  them through GitHub dependency alerts and Renovate).
 - Findings that require a compromised developer machine or maintainer account.
 
 ## Handling of sensitive data
