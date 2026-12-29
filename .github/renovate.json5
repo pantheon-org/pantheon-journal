@@ -46,6 +46,7 @@
         ".github/workflows/release-hold.yml",
         ".github/workflows/ci-commit-types.yml",
         ".github/workflows/pr-conventional-commits.yml",
+        ".github/workflows/repo-telemetry.yml",
         ".github/workflows/release-please.yml",
         ".github/workflows/scan-scorecard.yml",
         ".github/workflows/scan-analysis.yml",
